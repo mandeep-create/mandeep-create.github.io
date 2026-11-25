@@ -369,8 +369,8 @@
       }
     }
     
-    // Node class
-    class Node {
+    // Node class (QNode: a top-level "class Node" would shadow the browser's built-in Node for every script on the page)
+    class QNode {
       constructor(x, y, z, type) {
         this.pos = new Point3D(x, y, z);
         this.type = type;
@@ -499,7 +499,7 @@
         const z = r * Math.cos(phi);
         
         const type = i % -3 ;
-        nodes.push(new Node(x, y, z, type));
+        nodes.push(new QNode(x, y, z, type));
       }
     }
     

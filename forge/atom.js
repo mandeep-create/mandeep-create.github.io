@@ -272,7 +272,8 @@ Object.assign(controls, {
   rotateSpeed: 0.55, zoomSpeed: 0.9, panSpeed: 0.6, autoRotate: true, autoRotateSpeed: 0.35,
 });
 
-const hdrTarget = new THREE.WebGLRenderTarget(innerWidth * PR, innerHeight * PR, { type: THREE.HalfFloatType });
+const canHF = renderer.capabilities.isWebGL2 ? !!(renderer.extensions.get('EXT_color_buffer_float') || renderer.extensions.get('EXT_color_buffer_half_float')) : !!renderer.extensions.get('OES_texture_half_float');
+const hdrTarget = new THREE.WebGLRenderTarget(innerWidth * PR, innerHeight * PR, { type: canHF ? THREE.HalfFloatType : THREE.UnsignedByteType });
 const composer = new THREE.EffectComposer(renderer, hdrTarget);
 composer.setSize(innerWidth, innerHeight);
 composer.addPass(new THREE.RenderPass(scene, camera));
@@ -305,10 +306,10 @@ const FinalShader = {
 const finalPass = new THREE.ShaderPass(FinalShader);
 composer.addPass(finalPass);
 
-if (THREE.RoomEnvironment) {
+if (THREE.RoomEnvironment) try {   // guarded: some phone GPUs refuse PMREM's float targets; plain lights remain
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
-}
+  scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture; pmrem.dispose();
+} catch (e) { console.warn('environment map skipped', e); }
 scene.add(new THREE.HemisphereLight(0x8fb0ff, 0x1a0a20, 0.6));
 const keyLight = new THREE.DirectionalLight(0xfff2e6, 2.4); keyLight.position.set(20, 30, 25); scene.add(keyLight);
 const rimLight = new THREE.DirectionalLight(0x5ef0ff, 1.8); rimLight.position.set(-25, -10, -30); scene.add(rimLight);

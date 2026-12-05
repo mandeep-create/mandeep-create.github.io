@@ -258,6 +258,17 @@ try {
   return;
 }
 const PR = Math.min(window.devicePixelRatio || 1, 2);
+const LITE = Math.min(innerWidth, innerHeight) < 700 || matchMedia('(pointer: coarse)').matches;
+const XQ = () => { const q = +window.__xsQ; return q >= .35 && q <= 1 ? q : 1; };
+// Fisher–Yates over every attribute together, so a shorter draw range thins evenly instead of dropping whole groups
+function shuffleGeometry(g) {
+  const A = Object.values(g.attributes), n = A[0].count;
+  for (let i = n - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    for (const a of A) { const s = a.itemSize, arr = a.array; for (let k = 0; k < s; k++) { const t = arr[i * s + k]; arr[i * s + k] = arr[j * s + k]; arr[j * s + k] = t; } }
+  }
+  return g;
+}
 renderer.setPixelRatio(PR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.setClearColor(0x000000, 1);
@@ -392,9 +403,9 @@ const nebulaMat = new THREE.ShaderMaterial({
 });
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(1400, 48, 32), nebulaMat));
 
-const starMat = pointsMaterial(600, 0.55);
+const starMat = pointsMaterial(LITE ? 470 : 380, 0.55);
 {
-  const n = 5000, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), seed = new Float32Array(n);
+  const n = LITE ? 7000 : 16000, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), seed = new Float32Array(n);
   const tints = ['#ffffff', '#cfe0ff', '#ffe6c7', '#a8c8ff', '#ffd1e8'].map(h => new THREE.Color(h));
   for (let i = 0; i < n; i++) {
     const v = new THREE.Vector3().randomDirection().multiplyScalar(650 + Math.random() * 600);
@@ -409,9 +420,9 @@ const starMat = pointsMaterial(600, 0.55);
 }
 
 // faint drifting dust in the atom's neighbourhood for parallax depth
-const dustMat = pointsMaterial(260, 0.8, 0.5);
+const dustMat = pointsMaterial(LITE ? 190 : 150, 0.8, 0.5);
 {
-  const n = 900, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), seed = new Float32Array(n);
+  const n = LITE ? 2200 : 3600, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), seed = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const v = new THREE.Vector3().randomDirection().multiplyScalar(45 + Math.random() * 200);
     pos.set([v.x, v.y * 0.6, v.z], i * 3);
@@ -817,7 +828,7 @@ const oldClouds = [];
 const cloudGroup = new THREE.Group();
 scene.add(cloudGroup);
 function buildCloud() {
-  const PER_E = 430;
+  const PER_E = LITE ? 700 : 1400;
   const subs = Object.keys(visualConfig).sort(subCmp);
   let total = 0;
   for (const k of subs) total += visualConfig[k] * PER_E;
@@ -849,7 +860,8 @@ function buildCloud() {
       }
     }
   }
-  cloud = new THREE.Points(pointsGeometry(pos, col, size, seed), pointsMaterial(320, 0.5, 0));
+  cloud = new THREE.Points(shuffleGeometry(pointsGeometry(pos, col, size, seed)), pointsMaterial(LITE ? 245 : 177, 0.5, 0));
+  cloud.userData.n = total;
   cloud.frustumCulled = false;
   cloud.userData.fade = 0;
   cloudGroup.add(cloud);
@@ -859,7 +871,9 @@ function updateCloud(dt, rt) {
   cloudGroup.rotation.y += dt * 0.04 * state.speed * (state.paused ? 0 : 1);
   if (cloud) {
     cloud.userData.fade = Math.min(1, cloud.userData.fade + dt * 1.5);
-    cloud.material.uniforms.opacity.value = cloud.userData.fade * vis.cloud;
+    const xq = XQ();
+    cloud.geometry.setDrawRange(0, Math.ceil(cloud.userData.n * xq));
+    cloud.material.uniforms.opacity.value = cloud.userData.fade * vis.cloud * Math.min(1.9, Math.pow(1 / xq, .7));
     cloud.material.uniforms.time.value = rt;
     cloud.visible = vis.cloud > 0.003;
   }

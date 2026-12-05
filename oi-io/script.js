@@ -277,7 +277,7 @@ const STATE = {
 
     // Visualization & camera
     speed: 1,
-    particleCount: 1400,
+    particleCount: Math.min(innerWidth, innerHeight) < 700 ? 1200 : 2000,
     connectionRange: 200,
     unknownAlpha: 60,
     trails: 75,
@@ -1146,13 +1146,14 @@ function initializeUniverse() {
 function buildSky() {
     const starColors = [[255, 255, 255], [180, 210, 255], [255, 200, 240], [255, 232, 190], [170, 255, 240]];
     STATE.stars = [];
-    for (let i = 0; i < 900; i++) {
+    const nStars = Math.min(innerWidth, innerHeight) < 700 ? 1800 : 3000;
+    for (let i = 0; i < nStars; i++) {
         const u = Math.random() * 2 - 1;
         const phi = Math.random() * TAU;
         const s = Math.sqrt(1 - u * u);
         STATE.stars.push({
             x: s * Math.cos(phi), y: u, z: s * Math.sin(phi),
-            size: 0.4 + Math.pow(Math.random(), 3) * 1.6,
+            size: 0.3 + Math.pow(Math.random(), 3.4) * 1.45,
             color: starColors[Math.floor(Math.random() * starColors.length)],
             twinkle: Math.random() * TAU,
             rate: 0.01 + Math.random() * 0.04
@@ -2498,6 +2499,7 @@ function setupEventListeners() {
     SLIDERS.forEach(([id, key, format, onChange, transform]) => {
         const slider = $(id);
         const display = $(id.replace('Slider', 'Value'));
+        if (key === 'particleCount') { slider.value = STATE[key]; if (display) display.textContent = format(STATE[key]); }
         slider.addEventListener('input', () => {
             const raw = parseFloat(slider.value);
             STATE[key] = transform ? transform(raw) : raw;

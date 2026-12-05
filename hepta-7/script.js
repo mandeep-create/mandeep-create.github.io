@@ -231,7 +231,7 @@ function resize() {
   S.len = clamp(H * .5, 240, 560); const ls = document.getElementById('len'); if (ls) { ls.max = Math.round(H * .75); ls.value = S.len; ls.oninput && ls.oninput(); }
   buildBG();
   dust.length = 0;
-  for (let i = 0; i < 70; i++) dust.push({ x: rand(0, W), y: rand(0, floorY), vx: rand(-6, 6), vy: rand(-8, 2), s: rand(.5, 1.6), a: rand(.1, .45) });
+  for (let i = 0; i < 260; i++) dust.push({ x: rand(0, W), y: rand(0, floorY), vx: rand(-6, 6), vy: rand(-8, 2), s: rand(.4, 1.3), a: rand(.08, .4) });
 }
 
 function layoutSlots() {
@@ -265,7 +265,7 @@ function buildBG() {
     const r = Math.max(W, H) * .45, rg = g.createRadialGradient(W * fx, H * fy, 0, W * fx, H * fy, r);
     rg.addColorStop(0, c + '55'); rg.addColorStop(1, c + '00'); g.fillStyle = rg; g.fillRect(-BGPAD, -BGPAD, BW, BH);
   }
-  for (let i = 0; i < 320; i++) { g.fillStyle = `rgba(255,255,255,${rand(.05, .55)})`; const s = rand(.4, 1.5); g.fillRect(rand(-BGPAD, W + BGPAD), rand(-BGPAD, floorY), s, s); }
+  for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(255,255,255,${rand(.05, .6)})`; const s = rand(.3, 1.1) * (Math.random() < .04 ? 1.6 : 1); g.fillRect(rand(-BGPAD, W + BGPAD), rand(-BGPAD, floorY), s, s); }
 
   vigCan = document.createElement('canvas'); vigCan.width = W; vigCan.height = H;
   const v = vigCan.getContext('2d'), vg = v.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75);

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script src="/shell/xeno-shell.js?v=27cde5af0d"></script>
+  <meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><script src="/shell/xeno-shell.js?v=c6832928f5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>3D Exotic Matter Base Synthetic Quon</title>
   <!--! GSP-1 · 3D Exotic Matter Base Synthetic Quon
@@ -41,6 +41,9 @@
       bottom: 20px;
       left: 20px;
       width: 300px;
+      max-height: calc(100vh - 60px - var(--infoH, 0px));
+      overflow-y: auto;
+      overscroll-behavior: contain;
       background: rgba(10, 14, 39, 0.95);
       border: 2px solid #00d4ff;
       border-radius: 8px;
@@ -318,8 +321,18 @@
    Digitally signed by SpinalXeno, signing key fingerprint (SHA-256) 25666eb2cf27368640bb41154733bfdc1f8a07b194aec7661659fc7b565155b3 */
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
-     canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    // HiDPI backing store: draw in CSS pixels, store at the screen's pixel density
+    let DPR = 1;
+    function fitCanvas() {
+      // keep the parameter panel clear of the title card on short screens
+      const info = document.getElementById('info');
+      if (info) document.documentElement.style.setProperty('--infoH', info.offsetHeight + 'px');
+      DPR = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(window.innerWidth * DPR);
+      canvas.height = Math.round(window.innerHeight * DPR);
+    }
+    fitCanvas();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCanvas);
     
     // Color palette - 5 types
     const colors = [
@@ -546,8 +559,9 @@
       requestAnimationFrame(animate);
       updateFPS();
       
-      const width = canvas.width;
-      const height = canvas.height;
+      const width = canvas.width / DPR;
+      const height = canvas.height / DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       
       // Auto rotation
       rotX += autoRotX;
@@ -588,12 +602,14 @@
     }
     
     // Mouse controls
-    document.addEventListener('mousedown', (e) => {
+    canvas.style.touchAction = 'none';
+    canvas.addEventListener('pointerdown', (e) => {
       isDragging = true;
       lastMouse = { x: e.clientX, y: e.clientY };
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     });
     
-    document.addEventListener('mousemove', (e) => {
+    document.addEventListener('pointermove', (e) => {
       if (isDragging) {
         const dx = e.clientX - lastMouse.x;
         const dy = e.clientY - lastMouse.y;
@@ -603,11 +619,14 @@
       }
     });
     
-    document.addEventListener('mouseup', () => {
+    document.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+    document.addEventListener('pointercancel', () => {
       isDragging = false;
     });
     
-    document.addEventListener('wheel', (e) => {
+    canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
       zoom += e.deltaY > 0 ? -0.15 : 0.15;
       zoom = Math.max(0.3, Math.min(3.0, zoom));
@@ -646,10 +665,7 @@
     });
     
     // Handle window resize
-    window.addEventListener('resize', () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    });
+    window.addEventListener('resize', fitCanvas);
     
     // Start animation
     animate();

@@ -1,0 +1,21 @@
+CHEMICAL ARCHITECTURING ENGINE · AIX No. 1 · Architect + Lab Bench
+© 2026 Mandeep S. Bhullar · SpinalXeno™. All rights reserved.
+SpinalXeno™ is a trademark of Mandeep S. Bhullar.
+Concept, design and the AIX lineage © 2026 Mandeep S. Bhullar.
+
+This software and its source code are proprietary. You may view and use the published page.
+You may not copy, modify, redistribute, sublicense or create derivative works from the code
+without written permission from Mandeep S. Bhullar.
+Harmless-use condition: this work may be used only for harmless purposes, for the good of one and all.
+No humans or animals may be harmed using this engine.
+
+Status: element data (IUPAC 2021 names and standard atomic weights, electron configurations, Pauling
+electronegativities, covalent and van der Waals radii), bonding rules, balanced reactions with standard
+enthalpies, and nuclear half-lives (NUBASE2020) are Established. 3D geometry (VSEPR plus a simple force
+field), bond enthalpies (averages), reaction rates (accelerated Arrhenius) and dipole moments (partial
+charges) are Approximations. The sound mapping is a Concept.
+Atom colours follow the Jmol convention. The hieroglyphic labels are a letter-by-letter phonetic
+coinage, not ancient Egyptian words.
+
+Built with the help of Epsilon Enforcement Officer Claude (Claude Opus 5.5 by Anthropic; Claude is a trademark of Anthropic).
+Copyright and ownership remain solely with Mandeep S. Bhullar.

@@ -954,6 +954,14 @@ function applyTheme(name) {
     paintBackground(1);
 }
 
+// A phone has a fifth of a desktop's area: fewer agents with a shorter reach keep the same density of links (and the frame rate)
+if (window.innerWidth < 600) {
+    STATE.particleCount = 50; STATE.connectionRange = 90;
+    const set = (id, v, out, t) => { const e = document.getElementById(id), o = document.getElementById(out); if (e) e.value = v; if (o) o.textContent = t; };
+    set('particleSlider', 50, 'particleValue', '50'); set('connectionSlider', 90, 'connectionValue', '90px');
+    const cp = document.querySelector('.control-panel'); if (cp) cp.classList.add('collapsed');   // the controls start folded, so the network can be seen
+}
+
 function initializeParticles() {
     STATE.particles[CONFIG.MODELS.INTERNAL] = [];
     STATE.particles[CONFIG.MODELS.CLOUD] = [];
